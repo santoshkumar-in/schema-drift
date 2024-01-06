@@ -1,0 +1,12 @@
+{
+  "name": "schema-drift",
+  "version": "0.1.0",
+  "description": "Database schema drift detector for polyglot Node.js stacks",
+  "main": "src/index.js",
+  "bin": { "schema-drift": "./src/index.js" },
+  "scripts": { "test": "echo \"no tests yet\"" },
+  "keywords": ["database", "schema", "drift", "mongodb", "mysql"],
+  "author": "Santosh Kumar <github.com/santoshkumar-in>",
+  "license": "MIT",
+  "type": "module"
+}

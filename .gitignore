@@ -1,0 +1,6 @@
+node_modules/
+.schema-drift/*.json
+!.schema-drift/.gitkeep
+coverage/
+*.log
+.env
