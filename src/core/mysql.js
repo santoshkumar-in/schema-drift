@@ -1,5 +1,6 @@
 /**
  * MySQL adapter — introspects table structure via information_schema.
+ * Never reads actual row data.
  */
 import mysql from "mysql2/promise";
 
@@ -10,6 +11,7 @@ export async function createMysqlConnection(config) {
     user:     config.user     || config.username,
     password: config.password || "",
     database: config.database,
+    ssl:      config.ssl,
     connectTimeout: config.connectTimeout || 10000,
   });
 }
@@ -34,10 +36,9 @@ export async function getMysqlColumns(connection, tableName) {
     [tableName]
   );
   return rows.map((r) => ({
-    name: r.name, type: r.type,
-    nullable: r.nullable === "YES",
-    defaultValue: r.defaultValue,
-    extra: r.extra || null, key: r.key || null, position: r.position,
+    name: r.name, type: r.type, nullable: r.nullable === "YES",
+    defaultValue: r.defaultValue, extra: r.extra || null,
+    key: r.key || null, position: r.position,
   }));
 }
 
@@ -61,4 +62,38 @@ export async function getMysqlIndexes(connection, tableName) {
     indexMap.get(row.indexName).columns.push(row.columnName);
   }
   return [...indexMap.values()];
+}
+
+export async function getMysqlRowCounts(connection) {
+  const [rows] = await connection.execute(
+    `SELECT TABLE_NAME AS tableName, TABLE_ROWS AS rowCount
+     FROM information_schema.TABLES
+     WHERE TABLE_SCHEMA = DATABASE() AND TABLE_TYPE = 'BASE TABLE'`
+  );
+  const counts = {};
+  for (const r of rows) counts[r.tableName] = r.rowCount || 0;
+  return counts;
+}
+
+export async function snapshotMysql(config) {
+  const connection = await createMysqlConnection(config);
+  try {
+    const tables    = await getMysqlTables(connection);
+    const rowCounts = await getMysqlRowCounts(connection);
+    const schema    = {};
+    for (const table of tables) {
+      const [columns, indexes] = await Promise.all([
+        getMysqlColumns(connection, table),
+        getMysqlIndexes(connection, table),
+      ]);
+      schema[table] = { columns, indexes, rowCount: rowCounts[table] || 0 };
+    }
+    return {
+      type: "mysql", database: config.database,
+      capturedAt: new Date().toISOString(),
+      tableCount: tables.length, schema,
+    };
+  } finally {
+    await connection.end();
+  }
 }
