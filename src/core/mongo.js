@@ -1,5 +1,8 @@
 /**
  * MongoDB adapter — statistical schema inference via document sampling.
+ *
+ * Core algorithm: sample documents, walk each one to extract field paths,
+ * compute frequency and type distributions per field.
  */
 import { MongoClient } from "mongodb";
 
@@ -65,4 +68,41 @@ export function* walkDocument(obj, prefix = "") {
       yield [path, getMongoType(value)];
     }
   }
+}
+
+export async function inferCollectionSchema(client, dbName, collectionName, sampleSize = DEFAULT_SAMPLE_SIZE) {
+  const db         = client.db(dbName);
+  const collection = db.collection(collectionName);
+  const docs       = await collection.aggregate([{ $sample: { size: sampleSize } }]).toArray();
+  const total      = docs.length;
+  const fieldCounts = new Map();
+
+  for (const doc of docs) {
+    const seen = new Set();
+    for (const [path, type] of walkDocument(doc)) {
+      if (path === "_id" || seen.has(path)) continue;
+      seen.add(path);
+      if (!fieldCounts.has(path)) fieldCounts.set(path, { count: 0, types: new Map() });
+      const entry = fieldCounts.get(path);
+      entry.count++;
+      if (type !== null) entry.types.set(type, (entry.types.get(type) || 0) + 1);
+    }
+  }
+
+  const fields = {};
+  for (const [path, { count, types }] of fieldCounts) {
+    const typeObj = {};
+    for (const [type, cnt] of types) typeObj[type] = cnt;
+    fields[path] = {
+      count, total,
+      frequency: total > 0 ? Math.round((count / total) * 10000) / 100 : 0,
+      types: typeObj,
+    };
+  }
+
+  return {
+    sampleSize: total,
+    documentCount: await collection.estimatedDocumentCount(),
+    fields,
+  };
 }
