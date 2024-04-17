@@ -106,3 +106,23 @@ export async function inferCollectionSchema(client, dbName, collectionName, samp
     fields,
   };
 }
+
+export async function snapshotMongo(config) {
+  const dbName     = config.database;
+  const sampleSize = config.sampleSize || DEFAULT_SAMPLE_SIZE;
+  const client     = await createMongoClient(config);
+  try {
+    const collections = await getMongoCollections(client, dbName);
+    const schema      = {};
+    for (const col of collections) {
+      schema[col] = await inferCollectionSchema(client, dbName, col, sampleSize);
+    }
+    return {
+      type: "mongodb", database: dbName,
+      capturedAt: new Date().toISOString(),
+      collectionCount: collections.length, schema,
+    };
+  } finally {
+    await client.close();
+  }
+}
