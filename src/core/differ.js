@@ -97,3 +97,111 @@ function computeSeverity(changes) {
   if (changes.length > 0)                            return "info";
   return "none";
 }
+
+function toSnakeCase(str) { return str.replace(/([A-Z])/g, "_$1").toLowerCase().replace(/^_/, ""); }
+function toCamelCase(str) { return str.replace(/_([a-z])/g, (_, c) => c.toUpperCase()); }
+
+function findPossibleRename(removedField, currFieldNames, prevFieldNames) {
+  const base = removedField.split(".").pop();
+  for (const currField of currFieldNames) {
+    if (prevFieldNames.has(currField)) continue;
+    const currBase = currField.split(".").pop();
+    if (base.toLowerCase() === currBase.toLowerCase() ||
+        toSnakeCase(base) === toSnakeCase(currBase) ||
+        toCamelCase(base) === toCamelCase(currBase)) return currField;
+  }
+  return null;
+}
+
+function detectTypeShift(prevTypes, currTypes, prevTotal, currTotal) {
+  const changes  = [];
+  const allTypes = new Set([...Object.keys(prevTypes), ...Object.keys(currTypes)]);
+  for (const type of allTypes) {
+    const prevPct = prevTotal > 0 ? ((prevTypes[type] || 0) / prevTotal) * 100 : 0;
+    const currPct = currTotal > 0 ? ((currTypes[type] || 0) / currTotal) * 100 : 0;
+    if (Math.abs(currPct - prevPct) >= TYPE_SHIFT_THRESHOLD) {
+      const dir = currPct > prevPct ? "increased" : "decreased";
+      changes.push(`${type} ${dir} ${prevPct.toFixed(0)}% → ${currPct.toFixed(0)}%`);
+    }
+  }
+  return changes;
+}
+
+function diffMongo(previous, current) {
+  const changes  = [];
+  const prevCols = new Set(Object.keys(previous.schema));
+  const currCols = new Set(Object.keys(current.schema));
+
+  for (const col of currCols) {
+    if (!prevCols.has(col)) changes.push({
+      category: "collection_added", severity: "info", collection: col,
+      message: `Collection \`${col}\` was added`,
+      detail:  `${Object.keys(current.schema[col].fields).length} fields detected`,
+    });
+  }
+  for (const col of prevCols) {
+    if (!currCols.has(col)) changes.push({
+      category: "collection_removed", severity: "warning", collection: col,
+      message: `Collection \`${col}\` was removed`,
+      detail:  `Had ${Object.keys(previous.schema[col].fields).length} fields`,
+    });
+  }
+
+  for (const col of currCols) {
+    if (!prevCols.has(col)) continue;
+    const prevFields     = previous.schema[col].fields;
+    const currFields     = current.schema[col].fields;
+    const prevFieldNames = new Set(Object.keys(prevFields));
+    const currFieldNames = new Set(Object.keys(currFields));
+
+    for (const field of currFieldNames) {
+      if (!prevFieldNames.has(field)) changes.push({
+        category: "field_added", severity: "info", collection: col, field,
+        message: `Field \`${col}.${field}\` appeared`,
+        detail:  `Present in ${currFields[field].frequency}% of sampled documents`,
+        current: currFields[field],
+      });
+    }
+    for (const field of prevFieldNames) {
+      if (!currFieldNames.has(field)) {
+        const f = prevFields[field];
+        const possibleRename = findPossibleRename(field, currFieldNames, prevFieldNames);
+        if (possibleRename) {
+          changes.push({
+            category: "field_possible_rename", severity: "warning", collection: col, field,
+            message:  `Field \`${col}.${field}\` may have been renamed to \`${possibleRename}\``,
+            detail:   `\`${field}\` dropped (was ${f.frequency}%), \`${possibleRename}\` appeared`,
+            previous: field, current: possibleRename,
+          });
+        } else {
+          changes.push({
+            category: "field_removed", severity: f.frequency >= 80 ? "error" : "warning",
+            collection: col, field,
+            message: `Field \`${col}.${field}\` disappeared`,
+            detail:  `Was present in ${f.frequency}% of sampled documents`, previous: f,
+          });
+        }
+      }
+    }
+    for (const field of currFieldNames) {
+      if (!prevFieldNames.has(field)) continue;
+      const prev = prevFields[field];
+      const curr = currFields[field];
+      const freqDelta = Math.abs(curr.frequency - prev.frequency);
+      if (freqDelta >= FREQUENCY_CHANGE_THRESHOLD) changes.push({
+        category: "field_frequency_changed", severity: curr.frequency < prev.frequency ? "warning" : "info",
+        collection: col, field,
+        message: `Field \`${col}.${field}\` frequency changed`,
+        detail:  `${prev.frequency}% → ${curr.frequency}%`,
+        previous: prev.frequency, current: curr.frequency,
+      });
+      const typeChanges = detectTypeShift(prev.types, curr.types, prev.count, curr.count);
+      if (typeChanges.length > 0) changes.push({
+        category: "field_type_changed", severity: "error", collection: col, field,
+        message:  `Field \`${col}.${field}\` type distribution changed`,
+        detail:   typeChanges.join(", "), previous: prev.types, current: curr.types,
+      });
+    }
+  }
+  return changes;
+}
