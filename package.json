@@ -6,16 +6,24 @@
   "bin": { "schema-drift": "./src/index.js" },
   "scripts": {
     "start": "node src/index.js",
-    "test": "echo \"no tests yet\""
+    "test": "node --experimental-vm-modules node_modules/.bin/jest",
+    "test:coverage": "node --experimental-vm-modules node_modules/.bin/jest --coverage"
   },
-  "keywords": ["database", "schema", "drift", "mongodb", "mysql", "cli"],
+  "keywords": ["database", "schema", "drift", "mongodb", "mysql", "cli", "devtools"],
   "author": "Santosh Kumar <github.com/santoshkumar-in>",
   "license": "MIT",
   "type": "module",
   "dependencies": {
-    "chalk": "^5.3.0",
-    "commander": "^11.1.0",
-    "ora": "^8.0.1"
+    "chalk": "^5.3.0", "commander": "^11.1.0", "ora": "^8.0.1",
+    "cosmiconfig": "^9.0.0", "cli-table3": "^0.6.3",
+    "mongodb": "^6.3.0", "mysql2": "^3.6.0", "inquirer": "^9.2.12"
   },
-  "engines": { "node": ">=18.0.0" }
+  "devDependencies": { "jest": "^29.7.0", "@jest/globals": "^29.7.0" },
+  "engines": { "node": ">=18.0.0" },
+  "jest": {
+    "transform": {}, "testEnvironment": "node",
+    "testMatch": ["**/__tests__/**/*.test.js"],
+    "collectCoverageFrom": ["src/**/*.js", "!src/index.js"],
+    "coverageReporters": ["text", "lcov"]
+  }
 }
