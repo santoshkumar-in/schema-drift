@@ -25,3 +25,25 @@ describe("diffSnapshots", () => {
     expect(diffSnapshots(prev, curr).changes[0].severity).toBe("error");
   });
 });
+
+describe("MongoDB diffs", () => {
+  function mo(schema={},o={}) { return { type:"mongodb", database:"testdb", capturedAt:"2024-01-01T10:00:00.000Z", schema, ...o }; }
+  function f(freq=100, types={string:100}, count=100, total=100) { return {count,total,frequency:freq,types}; }
+
+  test("detects added collection", () => {
+    const report = diffSnapshots(mo({}), mo({ orders: { sampleSize:10, documentCount:10, fields:{} } }));
+    expect(report.changes[0].category).toBe("collection_added");
+  });
+  test("detects field type change as error", () => {
+    const prev = mo({ o: { sampleSize:100, documentCount:100, fields: { total: f(100,{integer:100},100,100) } } });
+    const curr = mo({ o: { sampleSize:100, documentCount:100, fields: { total: f(100,{integer:75,string:25},100,100) } } });
+    const change = diffSnapshots(prev, curr).changes.find(c => c.category === "field_type_changed");
+    expect(change).toBeDefined();
+  });
+  test("detects possible rename", () => {
+    const prev = mo({ o: { sampleSize:100, documentCount:100, fields: { userId: f() } } });
+    const curr = mo({ o: { sampleSize:100, documentCount:100, fields: { user_id: f() } } });
+    const change = diffSnapshots(prev, curr).changes.find(c => c.category === "field_possible_rename");
+    expect(change).toBeDefined();
+  });
+});
