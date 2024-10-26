@@ -1,15 +1,16 @@
 {
   "name": "schema-drift",
-  "version": "0.1.0",
-  "description": "Database schema drift detector for polyglot Node.js stacks",
+  "version": "1.0.0",
+  "description": "Database schema drift detector for polyglot Node.js stacks — snapshots and diffs MySQL and MongoDB schemas over time.",
   "main": "src/index.js",
   "bin": { "schema-drift": "./src/index.js" },
   "scripts": {
     "start": "node src/index.js",
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
-    "test:coverage": "node --experimental-vm-modules node_modules/.bin/jest --coverage"
+    "test:coverage": "node --experimental-vm-modules node_modules/.bin/jest --coverage",
+    "lint": "eslint src/"
   },
-  "keywords": ["database", "schema", "drift", "mongodb", "mysql", "cli", "devtools"],
+  "keywords": ["database","schema","drift","mongodb","mysql","cli","devtools","nodejs","polyglot"],
   "author": "Santosh Kumar <github.com/santoshkumar-in>",
   "license": "MIT",
   "type": "module",
@@ -23,7 +24,7 @@
   "jest": {
     "transform": {}, "testEnvironment": "node",
     "testMatch": ["**/__tests__/**/*.test.js"],
-    "collectCoverageFrom": ["src/**/*.js", "!src/index.js"],
-    "coverageReporters": ["text", "lcov"]
+    "collectCoverageFrom": ["src/**/*.js","!src/index.js"],
+    "coverageReporters": ["text","lcov"]
   }
 }
