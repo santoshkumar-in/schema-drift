@@ -1,0 +1,35 @@
+name: Schema Drift Check
+
+on:
+  push:
+    branches: [main]
+  schedule:
+    - cron: "0 9 * * 1"  # Every Monday at 9am
+
+jobs:
+  drift-check:
+    runs-on: ubuntu-latest
+    services:
+      mysql:
+        image: mysql:8.0
+        env:
+          MYSQL_ROOT_PASSWORD: testpass
+          MYSQL_DATABASE: myapp
+        ports: ["3306:3306"]
+      mongodb:
+        image: mongo:7
+        ports: ["27017:27017"]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "20" }
+      - run: npm ci
+      - run: npx schema-drift snapshot --label ci
+        env:
+          MYSQL_HOST: localhost
+          MYSQL_USER: root
+          MYSQL_PASSWORD: testpass
+          MYSQL_DATABASE: myapp
+          MONGODB_URI: mongodb://localhost:27017
+          MONGODB_DATABASE: myapp
+      - run: npx schema-drift diff --label ci --ci
