@@ -47,3 +47,15 @@ describe("MongoDB diffs", () => {
     expect(change).toBeDefined();
   });
 });
+
+describe("severity computation", () => {
+  test("severity is none when no changes", () => {
+    const schema = { u: { columns: [], indexes: [], rowCount: 0 } };
+    expect(diffSnapshots(ms(schema), ms(schema)).severity).toBe("none");
+  });
+  test("severity is error when any change is error-level", () => {
+    const prev = ms({ u: { columns: [{name:"age",type:"varchar(3)",nullable:true}], indexes:[], rowCount:0 } });
+    const curr = ms({ u: { columns: [{name:"age",type:"int",nullable:true}],        indexes:[], rowCount:0 } });
+    expect(diffSnapshots(prev, curr).severity).toBe("error");
+  });
+});
