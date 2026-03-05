@@ -1,0 +1,17 @@
+{
+  "label": "local",
+  "sampleSize": 100,
+  "connections": {
+    "mysql": {
+      "host": "localhost",
+      "port": 3306,
+      "user": "root",
+      "password": "testpass",
+      "database": "testapp"
+    },
+    "mongodb": {
+      "uri": "mongodb://localhost:27017",
+      "database": "testapp"
+    }
+  }
+}
