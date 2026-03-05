@@ -8,7 +8,6 @@ import { snapshotCommand } from "./commands/snapshot.js";
 import { diffCommand }     from "./commands/diff.js";
 import { statusCommand }   from "./commands/status.js";
 import { listCommand }     from "./commands/list.js";
-import { readConfig }      from "./utils/config.js";
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const pkg = JSON.parse(readFileSync(path.join(__dirname, "../package.json"), "utf8"));

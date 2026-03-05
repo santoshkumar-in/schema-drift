@@ -18,7 +18,7 @@ const CATEGORY_LABELS = {
 };
 
 export function renderDriftReport(report) {
-  const { severity, totalChanges, changes, previousDate, currentDate, database, type } = report;
+  const { totalChanges, changes, previousDate, currentDate, database, type } = report;
   console.log();
   console.log(chalk.bold(`  Schema Drift Report`) + chalk.dim(` — ${type.toUpperCase()} / ${database}`));
   console.log(chalk.dim(`  ${fmtDate(previousDate)}  →  ${fmtDate(currentDate)}\n`));

@@ -37,7 +37,7 @@ export async function statusCommand(opts) {
       continue;
     }
     const pair = getSnapshotPair(label, type);
-    let driftLine = "";
+    let driftLine;
     try {
       const report = diffSnapshots(pair.previous, pair.current);
       driftLine = chalk.dim("  Drift:    ") + COLORS[report.severity](`${ICONS[report.severity]}  ${report.severity.toUpperCase()}`) + chalk.dim(` — ${report.totalChanges} change${report.totalChanges !== 1 ? "s" : ""}`);
