@@ -1,0 +1,114 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="760" height="1120" viewBox="0 0 760 1120">
+  <defs>
+    <style>
+      text, tspan { font-family: 'JetBrains Mono', 'Fira Code', 'Cascadia Code', 'Menlo', 'Consolas', monospace; font-size: 13px; }
+      .bg       { fill: #0d1117; }
+      .titlebar { fill: #161b22; }
+      .btn-r    { fill: #ff5f57; }
+      .btn-y    { fill: #febc2e; }
+      .btn-g    { fill: #28c840; }
+      .ttl      { fill: #8b949e; font-size: 12px; }
+      .dim      { fill: #8b949e; }
+      .white    { fill: #e6edf3; }
+      .bold     { fill: #e6edf3; font-weight: bold; }
+      .red      { fill: #f85149; }
+      .red-b    { fill: #f85149; font-weight: bold; }
+      .cyan     { fill: #79c0ff; }
+      .teal     { fill: #3dc9b0; }
+      .teal-b   { fill: #3dc9b0; font-weight: bold; }
+      .yellow   { fill: #e3b341; }
+      .yel-b    { fill: #e3b341; font-weight: bold; }
+      .sep      { stroke: #30363d; stroke-width: 1; }
+      .box      { fill: none; stroke: #30363d; stroke-width: 1; }
+    </style>
+  </defs>
+
+  <!-- Window background -->
+  <rect width="760" height="1120" rx="10" ry="10" class="bg"/>
+
+  <!-- Title bar -->
+  <rect width="760" height="38" rx="10" ry="10" class="titlebar"/>
+  <rect y="20" width="760" height="18" class="titlebar"/>
+  <circle cx="20" cy="19" r="6" class="btn-r"/>
+  <circle cx="40" cy="19" r="6" class="btn-y"/>
+  <circle cx="60" cy="19" r="6" class="btn-g"/>
+  <text x="380" y="24" text-anchor="middle" class="ttl">Terminal</text>
+
+  <!-- ══ MYSQL ══ -->
+
+  <text x="24" y="66"><tspan class="bold">Schema Drift Report</tspan><tspan class="dim"> — MYSQL / testapp</tspan></text>
+  <text x="24" y="84" class="dim">05 Mar 2026, 09:45 pm  →  05 Mar 2026, 10:06 pm</text>
+
+  <text x="24" y="112"><tspan class="red">✖  </tspan><tspan class="red-b">Errors (1)</tspan></text>
+  <line x1="24" y1="120" x2="550" y2="120" class="sep"/>
+
+  <text x="24" y="142"><tspan class="red">[TYPE CHANGED]</tspan><tspan class="white">    Column </tspan><tspan class="cyan">orders.total</tspan><tspan class="white"> type changed</tspan></text>
+  <text x="24" y="158" class="dim">                       decimal(10,2) → varchar(20)</text>
+
+  <text x="24" y="186"><tspan class="teal">→  </tspan><tspan class="teal-b">Info (2)</tspan></text>
+  <line x1="24" y1="194" x2="550" y2="194" class="sep"/>
+
+  <text x="24" y="216"><tspan class="teal">[INDEX ADDED]</tspan><tspan class="white">     Index </tspan><tspan class="cyan">idx_orders_status</tspan><tspan class="white"> added on </tspan><tspan class="cyan">orders</tspan></text>
+  <text x="24" y="232" class="dim">                       (status)</text>
+
+  <text x="24" y="252"><tspan class="teal">[COLUMN ADDED]</tspan><tspan class="white">    Column </tspan><tspan class="cyan">users.phone</tspan><tspan class="white"> was added</tspan></text>
+  <text x="24" y="268" class="dim">                       varchar(15), nullable</text>
+
+  <line x1="24" y1="286" x2="400" y2="286" class="sep"/>
+  <text x="24" y="306"><tspan class="white">Overall:  </tspan><tspan class="red">✖  </tspan><tspan class="red-b">ERROR</tspan></text>
+  <text x="24" y="324"><tspan class="white">Changes:    3  </tspan><tspan class="dim">(</tspan><tspan class="red">1 error</tspan><tspan class="dim">, </tspan><tspan class="white">0 warnings</tspan><tspan class="dim">, </tspan><tspan class="teal">2 info</tspan><tspan class="dim">)</tspan></text>
+  <line x1="24" y1="334" x2="400" y2="334" class="sep"/>
+
+  <text x="24" y="360" class="bold">Suggested Fixes</text>
+
+  <rect x="24" y="372" width="390" height="76" rx="3" ry="3" class="box"/>
+  <text x="34" y="390" class="yellow">Fix type change on `orders.total`</text>
+  <text x="34" y="408" class="white">ALTER TABLE `orders`</text>
+  <text x="34" y="424" class="white">  MODIFY COLUMN `total` varchar(20);</text>
+
+  <rect x="24" y="460" width="390" height="76" rx="3" ry="3" class="box"/>
+  <text x="34" y="478" class="yellow">Document new column `users.phone`</text>
+  <text x="34" y="496" class="white">ALTER TABLE `users`</text>
+  <text x="34" y="512" class="white">  ADD COLUMN `phone` varchar(15);</text>
+
+  <!-- ══ MONGODB ══ -->
+
+  <text x="24" y="562"><tspan class="bold">Schema Drift Report</tspan><tspan class="dim"> — MONGODB / testapp</tspan></text>
+  <text x="24" y="580" class="dim">05 Mar 2026, 09:45 pm  →  05 Mar 2026, 10:06 pm</text>
+
+  <text x="24" y="608"><tspan class="red">✖  </tspan><tspan class="red-b">Errors (1)</tspan></text>
+  <line x1="24" y1="616" x2="550" y2="616" class="sep"/>
+
+  <text x="24" y="638"><tspan class="red">[TYPE CHANGED]</tspan><tspan class="white">    Field </tspan><tspan class="cyan">products.price</tspan><tspan class="white"> type distribution changed</tspan></text>
+  <text x="24" y="654" class="dim">                       integer decreased 100% → 67%, string increased 0% → 33%</text>
+
+  <text x="24" y="682"><tspan class="yellow">△  </tspan><tspan class="yel-b">Warnings (1)</tspan></text>
+  <line x1="24" y1="690" x2="550" y2="690" class="sep"/>
+
+  <text x="24" y="712"><tspan class="yellow">[FREQUENCY CHANGED]</tspan><tspan class="white">  Field </tspan><tspan class="cyan">products.price</tspan><tspan class="white"> frequency changed</tspan></text>
+  <text x="24" y="728" class="dim">                       100% → 75%</text>
+
+  <text x="24" y="756"><tspan class="teal">→  </tspan><tspan class="teal-b">Info (2)</tspan></text>
+  <line x1="24" y1="764" x2="550" y2="764" class="sep"/>
+
+  <text x="24" y="786"><tspan class="teal">[FIELD ADDED]</tspan><tspan class="white">     Field </tspan><tspan class="cyan">events.sessionId</tspan><tspan class="white"> appeared</tspan></text>
+  <text x="24" y="802" class="dim">                       Present in 33.33% of sampled documents</text>
+
+  <text x="24" y="822"><tspan class="teal">[FIELD ADDED]</tspan><tspan class="white">     Field </tspan><tspan class="cyan">products.cost</tspan><tspan class="white"> appeared</tspan></text>
+  <text x="24" y="838" class="dim">                       Present in 25% of sampled documents</text>
+
+  <line x1="24" y1="856" x2="400" y2="856" class="sep"/>
+  <text x="24" y="876"><tspan class="white">Overall:  </tspan><tspan class="red">✖  </tspan><tspan class="red-b">ERROR</tspan></text>
+  <text x="24" y="894"><tspan class="white">Changes:    4  </tspan><tspan class="dim">(</tspan><tspan class="red">1 error</tspan><tspan class="dim">, </tspan><tspan class="yellow">1 warning</tspan><tspan class="dim">, </tspan><tspan class="teal">2 info</tspan><tspan class="dim">)</tspan></text>
+  <line x1="24" y1="904" x2="400" y2="904" class="sep"/>
+
+  <text x="24" y="930" class="bold">Suggested Fixes</text>
+
+  <rect x="24" y="942" width="560" height="122" rx="3" ry="3" class="box"/>
+  <text x="34" y="960" class="yellow">Investigate type drift on `products.price`</text>
+  <text x="34" y="978" class="white">db.getCollection('products').aggregate([</text>
+  <text x="34" y="996" class="white">  { $group: { _id: { $type: '$price' }, count: { $sum: 1 } } },</text>
+  <text x="34" y="1014" class="white">  { $sort: { count: -1 } }</text>
+  <text x="34" y="1032" class="white">]);</text>
+
+</svg>

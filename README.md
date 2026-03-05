@@ -2,6 +2,10 @@
 
 > Database schema drift detector for polyglot Node.js stacks — snapshots and diffs MySQL and MongoDB schemas over time.
 
+![schema-drift diff output](assets/demo.svg)
+
+---
+
 ## Why schema-drift?
 
 Your database silently changes over time. A developer runs `ALTER TABLE` directly on production.
@@ -254,11 +258,11 @@ docker exec "$MYSQL_CTR" mysql -uroot -ptestpass testapp -e "
   CREATE INDEX idx_orders_status ON orders(status);
 "
 
-docker exec "$MONGO_CTR" mongosh testapp --eval "
-  db.products.updateMany({ name: 'Phone' }, { \$set: { price: '18000' } });
-  db.products.insertOne({ name: 'Keyboard', cost: 1500, stock: 15 });
-  db.events.updateMany({ type: 'click' }, { \$set: { sessionId: 'abc123' } });
-"
+docker exec "$MONGO_CTR" mongosh testapp --eval '
+  db.products.updateMany({ name: "Phone" }, { $set: { price: "18000" } });
+  db.products.insertOne({ name: "Keyboard", cost: 1500, stock: 15 });
+  db.events.updateMany({ type: "click" }, { $set: { sessionId: "abc123" } });
+'
 ```
 
 **6. Snapshot again and diff**
