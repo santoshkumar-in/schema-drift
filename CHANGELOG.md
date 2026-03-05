@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
 
+### [1.1.2](https://github.com/santoshkumar-in/schema-drift/compare/v1.1.1...v1.1.2) (2026-03-05)
+
+
+### Bug Fixes
+
+* add files in package.json ([8d40299](https://github.com/santoshkumar-in/schema-drift/commit/8d402994f8043459bffc26a6411d8c676a418f0e))
+
 ### [1.1.1](https://github.com/santoshkumar-in/schema-drift/compare/v1.1.0...v1.1.1) (2026-03-05)
 
 ## 1.1.0 (2026-03-05)
