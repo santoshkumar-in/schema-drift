@@ -1,5 +1,19 @@
 # Changelog
 
+All notable changes to this project will be documented in this file. See [standard-version](https://github.com/conventional-changelog/standard-version) for commit guidelines.
+
+## 1.1.0 (2026-03-05)
+
+
+### Features
+
+* implement github action to publish on npm ([d02b2f1](https://github.com/santoshkumar-in/schema-drift/commit/d02b2f19561c6701fe5a73b67727702d97d33528))
+
+
+### Bug Fixes
+
+* snapshot command ([34b342d](https://github.com/santoshkumar-in/schema-drift/commit/34b342ddc09e544f2770f33416fd145ff0824c51))
+
 ## [1.0.0] — 2024-12-25
 
 ### Added
