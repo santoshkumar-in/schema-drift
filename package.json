@@ -6,6 +6,9 @@
   "bin": {
     "schema-drift": "./src/index.js"
   },
+  "publishConfig": {
+    "access": "public"
+  },
   "scripts": {
     "start": "node src/index.js",
     "test": "node --experimental-vm-modules node_modules/.bin/jest",
@@ -65,5 +68,10 @@
       "text",
       "lcov"
     ]
-  }
+  },
+  "files": [
+    "index.js",
+    "src/",
+    "README.md"
+  ]
 }
